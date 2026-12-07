@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f8d3e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Adriana</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+
+  /* === BACKGROUND (rosa) === */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #f8d3e0;
+  }
+
+  body {
+    background: #f8d3e0; /* pink also when scrolling past the edge on iPhone */
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 2rem 1.5rem;
+    padding-top: max(2rem, env(safe-area-inset-top));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+
+  /* === AVATAR === */
+  .avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    border: 2.5px solid #ffffff;
+    background: #fdeef3;
+    box-shadow: 0 4px 14px rgba(190, 70, 120, 0.25);
+  }
+
+  /* === HEADINGS === */
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #5a2338;
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.01em;
+  }
+
+  .tagline {
+    font-size: 0.9rem;
+    color: rgba(90, 35, 56, 0.65);
+    margin-bottom: 0.75rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .tagline:empty { display: none; }
+
+  /* === LOCATION PILL === */
+  .location-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #5a2338;
+    margin-bottom: 1.25rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(190, 70, 120, 0.12);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* === WHITE GLITTER === */
+  .glitter {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .sparkle {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.9);
+    will-change: transform, opacity;
+    animation-name: glitter-float, twinkle;
+    animation-timing-function: ease-in-out, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+  }
+
+  /* Star-shaped sparkles */
+  .sparkle--star {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .sparkle--star::before,
+  .sparkle--star::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
+    transform: translate(-50%, -50%);
+  }
+  .sparkle--star::before { width: 100%; height: 18%; }
+  .sparkle--star::after  { width: 18%; height: 100%; }
+
+  /* Gentle floating around its own spot */
+  @keyframes glitter-float {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25%  { transform: translate3d(var(--x1), var(--y1), 0) rotate(45deg); }
+    50%  { transform: translate3d(var(--x2), var(--y2), 0) rotate(90deg); }
+    75%  { transform: translate3d(var(--x3), var(--y3), 0) rotate(135deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(180deg); }
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--op, 0.9); }
+    50%      { opacity: 0.15; }
+  }
+
+  /* === BUTTONS === */
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 1.5rem;
+    background: #ffffff;
+    color: #5a2338;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(190, 70, 120, 0.15);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 5px rgba(190, 70, 120, 0.2);
+  }
+
+  @media (hover: hover) {
+    .btn:hover { box-shadow: 0 6px 16px rgba(190, 70, 120, 0.22); }
+  }
+
+  /* === FEATURED BUTTON (subtle wiggle) === */
+  @keyframes featured-wiggle {
+    0%, 70%, 100% { transform: translateX(0); }
+    77%           { transform: translateX(-1.5px); }
+    84%           { transform: translateX(1.5px); }
+    91%           { transform: translateX(-1px); }
+  }
+
+  .btn--featured {
+    animation: featured-wiggle 4s ease-in-out infinite;
+  }
+
+  /* === MOBILE === */
+  @media (max-width: 480px) {
+    .content {
+      justify-content: flex-start;
+      padding-top: max(18vh, env(safe-area-inset-top));
+    }
+    .avatar {
+      width: 112px;
+      height: 112px;
+      margin-bottom: 0.9rem;
+    }
+    h1 { font-size: 1.65rem; }
+    .location-pill {
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      margin-bottom: 1.5rem;
+    }
+    .buttons {
+      max-width: none;
+      gap: 0.85rem;
+    }
+    .btn {
+      min-height: 58px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+    }
+  }
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (max-width: 480px) and (max-height: 700px) {
+    .content { padding-top: max(10vh, env(safe-area-inset-top)); }
+    .avatar { width: 96px; height: 96px; }
+  }
+
+  /* Respect "reduce motion" setting */
+  @media (prefers-reduced-motion: reduce) {
+    .btn--featured, .sparkle, .dot { animation: none !important; }
+    .glitter { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+// === EDIT YOUR DESTINATION URLS HERE ===
+// /link  -> "skynda in"-knappen
+// /insta -> "skriv här"-knappen
+// Båda länkarna MÅSTE börja med https:// (eller http://)
+
+var path = window.location.pathname.replace(/\/$/, '');
+
+if (path === '/link') {
+  window.location.replace('LÄNK');
+}
+if (path === '/insta') {
+  window.location.replace('LÄNK');
+}
+</script>
+
+<!-- Background -->
+<div class="bg"></div>
+
+<!-- Glitter -->
+<div class="glitter" id="glitter" aria-hidden="true"></div>
+
+<!-- Content -->
+<div class="content">
+  <!-- Byt src till Adrianas profilbild -->
+  <img class="avatar" src="LÄNK" alt="">
+
+  <h1>Adriana</h1>
+  <p class="tagline"></p>
+
+  <div class="location-pill">
+    <span class="dot"></span>
+    <span id="loc-text"></span>
+  </div>
+
+  <div class="buttons">
+    <a class="btn btn--featured" href="/link" target="_blank">skynda in</a>
+    <a class="btn" href="/insta" target="_blank">skriv här</a>
+    <a class="btn" href="LÄNK" target="_blank">Insta</a>
+  </div>
+</div>
+
+<script>
+// White glitter: sparkles floating around and twinkling
+(function() {
+  var container = document.getElementById('glitter');
+  if (!container) return;
+
+  // Fewer sparkles on small screens so it stays smooth and not cluttered
+  var COUNT = window.innerWidth < 480 ? 35 : 60;
+
+  for (var i = 0; i < COUNT; i++) {
+    var s = document.createElement('span');
+    var isStar = Math.random() < 0.3;
+    s.className = 'sparkle' + (isStar ? ' sparkle--star' : '');
+
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.top = (Math.random() * 100) + 'vh';
+
+    var size = isStar ? (6 + Math.random() * 6) : (2 + Math.random() * 3);
+    s.style.width = size.toFixed(1) + 'px';
+    s.style.height = size.toFixed(1) + 'px';
+
+    // Random floating path: 3 waypoints within ~40px of its spot
+    function r() { return (Math.random() * 80 - 40).toFixed(0) + 'px'; }
+    s.style.setProperty('--x1', r()); s.style.setProperty('--y1', r());
+    s.style.setProperty('--x2', r()); s.style.setProperty('--y2', r());
+    s.style.setProperty('--x3', r()); s.style.setProperty('--y3', r());
+
+    var float = 10 + Math.random() * 12;
+    var tw = 1.5 + Math.random() * 2.5;
+    s.style.animationDuration = float.toFixed(2) + 's, ' + tw.toFixed(2) + 's';
+    s.style.animationDelay = (-Math.random() * float).toFixed(2) + 's, ' + (-Math.random() * tw).toFixed(2) + 's';
+
+    s.style.setProperty('--op', (0.6 + Math.random() * 0.4).toFixed(2));
+
+    container.appendChild(s);
+  }
+})();
+</script>
+
+<script>
+// Geolocation: "5 minutes ago in: [city]"
+(function() {
+  var fallbacks = [
+    "Stockholm","Göteborg","Malmö","Uppsala","Linköping","Örebro","Västerås",
+    "Helsingborg","Norrköping","Jönköping","Umeå","Lund","Gävle","Borås","Sundsvall",
+    "Oslo","Bergen","Trondheim","Stavanger","Drammen","Kristiansand","Tromsø","Ålesund"
+  ];
+  function setCity(city) {
+    var c = (city && city.trim().length > 1) ? city.trim() : fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    document.getElementById('loc-text').textContent = '5 minutes ago in: ' + c;
+  }
+  function get(url, extract) {
+    return fetch(url, { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(d) {
+      var v = extract(d);
+      if (!v || v.trim().length < 2) throw new Error('no city');
+      return v;
+    });
+  }
+  get('https://ipinfo.io/json', function(d) { return d && d.city; })
+    .catch(function() { return get('https://ip-api.com/json/?fields=city,regionName', function(d) { return d && (d.city || d.regionName); }); })
+    .catch(function() { return get('https://ipapi.co/json/', function(d) { return d && (d.city || d.region); }); })
+    .then(function(city) { setCity(city); })
+    .catch(function() { setCity(null); });
+})();
+</script>
+
+</body>
+</html>
